@@ -7,7 +7,7 @@ import ProjectCard from '../components/ProjectCard.astro';
 import portrait from '../assets/images/portrait.jpg';
 import { content, profile } from '../data/profile';
 import { getProjects } from '../lib/projects';
-import { homePath, languages, useTranslations, type Lang } from '../i18n/ui';
+import { homePath, languages, projectPath, useTranslations, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -67,7 +67,10 @@ const jsonLd = [
       addressRegion: profile.address.region,
       addressCountry: profile.address.country,
     },
-    alumniOf: { '@type': 'CollegeOrUniversity', name: 'CESI École d’ingénieurs', url: 'https://www.cesi.fr/' },
+    alumniOf: [
+      { '@type': 'CollegeOrUniversity', name: 'CESI École d’ingénieurs', url: 'https://www.cesi.fr/' },
+      { '@type': 'CollegeOrUniversity', name: 'EM Strasbourg Business School', url: 'https://www.em-strasbourg.eu/' },
+    ],
     hasCredential: {
       '@type': 'EducationalOccupationalCredential',
       credentialCategory: 'degree',
@@ -192,6 +195,10 @@ const jsonLd = [
       <ul class="tags">
         {c.tools.map((tool) => <li>{tool}</li>)}
       </ul>
+      <h3 class="subsection-title">{t('skills.business')}</h3>
+      <ul class="tags">
+        {c.business.map((skill) => <li>{skill}</li>)}
+      </ul>
     </div>
   </section>
 
@@ -303,6 +310,44 @@ const jsonLd = [
     </div>
   </section>
 
+  <!-- ======= Entrepreneurship ======= -->
+  <section id="entrepreneurship" class="section" aria-labelledby="entrepreneurship-title">
+    <div class="container panel">
+      <SectionTitle id="entrepreneurship-title" kicker={t('entrepreneurship.kicker')} title={t('entrepreneurship.title')} />
+      <div class="venture-grid">
+        {
+          c.entrepreneurship.blocks.map((block) => (
+            <article class="venture">
+              <div class="service-icon">
+                <Icon name={block.icon} size={26} />
+              </div>
+              <h3>{block.title}</h3>
+              <p>{block.intro}</p>
+              <ul>
+                {block.points.map((point) => (
+                  <li>
+                    <strong>{point.label}{colon}</strong> {point.text}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+      <p class="venture-conclusion">{c.entrepreneurship.conclusion}</p>
+      <div class="hero-actions">
+        {
+          c.entrepreneurship.links.map((link, i) => (
+            <a class:list={['btn', i === 0 ? 'btn-primary' : 'btn-ghost']} href={projectPath(lang, link.slug)}>
+              {link.label}
+              <Icon name="arrow-right" size={16} />
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
   <!-- ======= Projects ======= -->
   <section id="projects" class="section" aria-labelledby="projects-title">
     <div class="container panel">
@@ -310,6 +355,7 @@ const jsonLd = [
       <div class="filters" role="group" aria-label={t('projects.filter.label')} data-filters hidden>
         <button type="button" data-filter="*" aria-pressed="true">{t('projects.filter.all')}</button>
         <button type="button" data-filter="freelance" aria-pressed="false">{t('projects.filter.freelance')}</button>
+        <button type="button" data-filter="startup" aria-pressed="false">{t('projects.filter.startup')}</button>
         <button type="button" data-filter="work" aria-pressed="false">{t('projects.filter.work')}</button>
         <button type="button" data-filter="school" aria-pressed="false">{t('projects.filter.school')}</button>
       </div>

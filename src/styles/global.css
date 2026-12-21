@@ -844,6 +844,64 @@ a:hover {
   color: var(--accent);
 }
 
+/* ---------- Entrepreneurship ---------- */
+.venture-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 1.25rem;
+}
+
+.venture {
+  padding: 2rem 1.75rem;
+  border-radius: var(--radius);
+  border-top: 3px solid var(--accent);
+  background: rgb(204 204 204 / 0.1);
+}
+
+.venture .service-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 1.25rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.venture h3 {
+  font-size: 1.3rem;
+}
+
+.venture p,
+.venture ul {
+  color: var(--muted);
+}
+
+.venture ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.venture li {
+  padding-bottom: 0.5rem;
+}
+
+.venture strong {
+  color: var(--text);
+}
+
+.venture-conclusion {
+  max-width: 70ch;
+  margin: 2rem 0 0;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.venture-conclusion + .hero-actions {
+  margin-top: 1.5rem;
+}
+
 /* ---------- Projects ---------- */
 .filters {
   display: flex;

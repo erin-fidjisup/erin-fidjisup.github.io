@@ -40,7 +40,7 @@ Construit avec [Astro](https://astro.build) : le site est 100 % statique, sans J
 title: 'Titre du projet'
 description: 'Description de 120 à 160 caractères, utilisée par Google et les réseaux sociaux.'
 summary: 'Une ligne affichée sur la carte du projet.'
-category: work # work ou school
+category: work # freelance, startup, work ou school
 client: 'Entreprise ou contexte'
 date: 2025-06-01 # sert au tri (le plus récent en premier)
 period: 'Juin 2025'

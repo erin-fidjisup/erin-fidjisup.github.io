@@ -17,7 +17,7 @@ const projects = defineCollection({
       description: z.string().min(50).max(170),
       /** One line shown on the project card. */
       summary: z.string(),
-      category: z.enum(['freelance', 'work', 'school']),
+      category: z.enum(['freelance', 'startup', 'work', 'school']),
       client: z.string(),
       /** Used to sort projects (most recent first) and for structured data. */
       date: z.coerce.date(),

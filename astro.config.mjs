@@ -20,6 +20,11 @@ const legacyPages = {
   'wpf.html': '/en/projects/file-transfer-app/',
   'signal.html': '/en/projects/signal-processing/',
   'BigData.html': '/en/projects/big-data/',
+  'Kinoko.html': '/en/projects/kinoko-travel/',
+  'Kinoko-Vitrine.html': '/en/projects/kinoko-travel-website/',
+  'Pia-Vitrine.html': '/en/projects/pia-physio-website/',
+  'Pia-WebSite.html': '/en/projects/pia-physio-website/',
+  'Revizio.html': '/en/projects/revizio-e2e-tests/',
 };
 
 /**

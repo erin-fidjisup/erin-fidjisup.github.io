@@ -15,11 +15,14 @@ import GeoAltFill from 'bootstrap-icons/icons/geo-alt-fill.svg';
 import Github from 'bootstrap-icons/icons/github.svg';
 import JournalRichtext from 'bootstrap-icons/icons/journal-richtext.svg';
 import Kanban from 'bootstrap-icons/icons/kanban.svg';
+import Lightbulb from 'bootstrap-icons/icons/lightbulb.svg';
 import LightningCharge from 'bootstrap-icons/icons/lightning-charge.svg';
 import Linkedin from 'bootstrap-icons/icons/linkedin.svg';
 import List from 'bootstrap-icons/icons/list.svg';
 import Palette from 'bootstrap-icons/icons/palette.svg';
 import Quote from 'bootstrap-icons/icons/quote.svg';
+import Robot from 'bootstrap-icons/icons/robot.svg';
+import RocketTakeoff from 'bootstrap-icons/icons/rocket-takeoff.svg';
 import Search from 'bootstrap-icons/icons/search.svg';
 import TelephoneFill from 'bootstrap-icons/icons/telephone-fill.svg';
 import Translate from 'bootstrap-icons/icons/translate.svg';
@@ -41,11 +44,14 @@ export const icons = {
   github: Github,
   'journal-richtext': JournalRichtext,
   kanban: Kanban,
+  lightbulb: Lightbulb,
   'lightning-charge': LightningCharge,
   linkedin: Linkedin,
   list: List,
   palette: Palette,
   quote: Quote,
+  robot: Robot,
+  'rocket-takeoff': RocketTakeoff,
   search: Search,
   telephone: TelephoneFill,
   translate: Translate,
