@@ -1,0 +1,36 @@
+---
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+import { homePath, languages, useTranslations, type Alternates, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  alternates: Alternates;
+}
+
+const { lang, alternates } = Astro.props;
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+const otherLang = (Object.keys(languages) as Lang[]).find((l) => l !== lang)!;
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© {year} {profile.name}. {t('footer.built')}</p>
+    <ul class="footer-links">
+      <li>
+        <a href={alternates[otherLang] ?? homePath(otherLang)} hreflang={otherLang} lang={otherLang}>
+          <Icon name="translate" size={14} />{t('nav.switch')}
+        </a>
+      </li>
+      <li>
+        <a href={profile.linkedin} rel="me noopener" target="_blank">
+          <Icon name="linkedin" size={14} />LinkedIn
+        </a>
+      </li>
+      <li>
+        <a href="#main"><Icon name="arrow-up" size={14} />{t('footer.top')}</a>
+      </li>
+    </ul>
+  </div>
+</footer>

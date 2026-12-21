@@ -1,0 +1,14 @@
+---
+interface Props {
+  kicker: string;
+  title: string;
+  id?: string;
+}
+
+const { kicker, title, id } = Astro.props;
+---
+
+<div class="section-title">
+  <p class="kicker" aria-hidden="true">{kicker}</p>
+  <h2 id={id}>{title}</h2>
+</div>

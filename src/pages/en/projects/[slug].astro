@@ -1,0 +1,11 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ProjectPage from '../../../views/ProjectPage.astro';
+import { getProjectPaths } from '../../../lib/project-paths';
+
+export const getStaticPaths = (() => getProjectPaths('en')) satisfies GetStaticPaths;
+
+const { project, prev, next, translations } = Astro.props;
+---
+
+<ProjectPage lang="en" project={project} prev={prev} next={next} translations={translations} />

@@ -1,0 +1,55 @@
+---
+import '../styles/fonts.css';
+import '../styles/global.css';
+import openSansLatin from '@fontsource-variable/open-sans/files/open-sans-latin-wght-normal.woff2?url';
+import ralewayLatin from '@fontsource-variable/raleway/files/raleway-latin-wght-normal.woff2?url';
+import { getImage } from 'astro:assets';
+import background from '../assets/images/background.webp';
+import Seo from '../components/Seo.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { useTranslations, type Alternates, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  alternates: Alternates;
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article' | 'profile';
+  jsonLd?: object | object[];
+  noindex?: boolean;
+  /** Prefix for in-page section links: '' on the home page, the home URL elsewhere. */
+  sectionBase?: string;
+}
+
+const { lang, alternates, sectionBase = '', ...seo } = Astro.props;
+const t = useTranslations(lang);
+const bg = await getImage({ src: background, format: 'webp', quality: 70 });
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#040404" />
+    <meta name="author" content="Erin Supiot" />
+    <link rel="preload" href={openSansLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={ralewayLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <Seo lang={lang} alternates={alternates} {...seo} />
+  </head>
+  <body style={`--bg-image: url('${bg.src}')`}>
+    <a class="skip-link" href="#main">{t('skip')}</a>
+    <SiteHeader lang={lang} alternates={alternates} sectionBase={sectionBase} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter lang={lang} alternates={alternates} />
+  </body>
+</html>

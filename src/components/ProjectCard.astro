@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { projectPath, useTranslations, type Lang } from '../i18n/ui';
+import { slugOf, type Project } from '../lib/projects';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+  /** Load the first cards eagerly (above the fold on large screens). */
+  eager?: boolean;
+}
+
+const { project, lang, eager = false } = Astro.props;
+const { title, summary, category, cover, coverAlt, stack, date } = project.data;
+const t = useTranslations(lang);
+---
+
+<li class="project-card" data-category={category}>
+  <a href={projectPath(lang, slugOf(project))}>
+    <div class="project-media">
+      <Image
+        src={cover}
+        alt={coverAlt}
+        widths={[360, 540, 720]}
+        sizes="(min-width: 1140px) 350px, (min-width: 700px) 45vw, 92vw"
+        loading={eager ? 'eager' : 'lazy'}
+      />
+    </div>
+    <div class="project-body">
+      <p class="project-meta">{t(`category.${category}`)} · {date.getFullYear()}</p>
+      <h3>{title}</h3>
+      <p>{summary}</p>
+      <ul class="tags" aria-label={t('project.stack')}>
+        {stack.slice(0, 4).map((tech) => <li>{tech}</li>)}
+      </ul>
+      <span class="project-more" aria-hidden="true">{t('projects.read')} <Icon name="arrow-right" size={14} /></span>
+    </div>
+  </a>
+</li>

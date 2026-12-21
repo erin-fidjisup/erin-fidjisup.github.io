@@ -1,0 +1,428 @@
+---
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import portrait from '../assets/images/portrait.jpg';
+import { content, profile } from '../data/profile';
+import { getProjects } from '../lib/projects';
+import { homePath, languages, projectPath, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const c = content[lang];
+const projects = await getProjects(lang);
+const site = Astro.site!;
+const pageUrl = new URL(homePath(lang), site).href;
+const alternates = Object.fromEntries((Object.keys(languages) as Lang[]).map((l) => [l, homePath(l)]));
+const locale = lang === 'fr' ? 'fr-FR' : 'en-US';
+const nf = new Intl.NumberFormat(locale);
+const pct = new Intl.NumberFormat(locale, { style: 'percent' });
+/** French typography puts a non-breaking space before a colon. */
+const colon = lang === 'fr' ? '\u00a0:' : ':';
+
+const initials = (name: string) =>
+  name
+    .replace(/^(Asst|Assoc)\.\s*Prof\.\s*Dr\.\s*/i, '')
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('');
+
+// Structured data: tells search engines who this page is about (Person) and links the profiles (sameAs).
+const portraitAsset = await getImage({ src: portrait, width: 600, format: 'jpg' });
+const personId = new URL('/#person', site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    '@id': `${pageUrl}#page`,
+    url: pageUrl,
+    name: c.meta.title,
+    description: c.meta.description,
+    inLanguage: lang,
+    mainEntity: { '@id': personId },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    '@id': personId,
+    name: profile.name,
+    givenName: profile.givenName,
+    familyName: profile.familyName,
+    jobTitle: c.jobTitle,
+    description: c.meta.description,
+    url: new URL('/', site).href,
+    image: new URL(portraitAsset.src, site).href,
+    email: `mailto:${profile.email}`,
+    telephone: profile.phone.schema,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: profile.address.locality,
+      addressRegion: profile.address.region,
+      addressCountry: profile.address.country,
+    },
+    alumniOf: [
+      { '@type': 'CollegeOrUniversity', name: 'CESI École d’ingénieurs', url: 'https://www.cesi.fr/' },
+      { '@type': 'CollegeOrUniversity', name: 'EM Strasbourg Business School', url: 'https://www.em-strasbourg.eu/' },
+    ],
+    hasCredential: {
+      '@type': 'EducationalOccupationalCredential',
+      credentialCategory: 'degree',
+      name: c.education[0].title,
+    },
+    knowsAbout: c.tools,
+    knowsLanguage: profile.languages,
+    sameAs: [profile.linkedin, profile.github],
+  },
+];
+---
+
+<BaseLayout lang={lang} title={c.meta.title} description={c.meta.description} alternates={alternates} type="profile" jsonLd={jsonLd}>
+  <!-- ======= Hero ======= -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container">
+      <h1 id="hero-title">{profile.name}</h1>
+      <p class="hero-tagline">{c.hero.pre}<span>{c.hero.highlight}</span>{c.hero.post}</p>
+      {
+        profile.openToWork && (
+          <p class="badge-available">
+            <span class="dot" aria-hidden="true" />
+            {c.hero.availability}
+          </p>
+        )
+      }
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#contact"><Icon name="envelope" size={16} />{t('hero.contact')}</a>
+        <a class="btn btn-ghost" href="#projects">{t('hero.projects')}<Icon name="arrow-right" size={16} /></a>
+      </div>
+      <ul class="social">
+        <li><a href={profile.linkedin} rel="me noopener" target="_blank"><Icon name="linkedin" label="LinkedIn" /></a></li>
+        <li><a href={profile.github} rel="me noopener" target="_blank"><Icon name="github" label="GitHub" /></a></li>
+        <li><a href={`mailto:${profile.email}`}><Icon name="envelope" label={t('contact.email')} /></a></li>
+        <li><a href={profile.phone.href}><Icon name="telephone" label={t('contact.phone')} /></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ======= About ======= -->
+  <section id="about" class="section" aria-labelledby="about-title">
+    <div class="container panel">
+      <SectionTitle id="about-title" kicker={t('about.kicker')} title={t('about.title')} />
+      <div class="about-grid">
+        <Image
+          src={portrait}
+          alt={t('about.photoAlt')}
+          widths={[320, 480, 676]}
+          sizes="(min-width: 900px) 340px, 92vw"
+          class="about-photo"
+        />
+        <div class="about-content">
+          <h3>{c.about.heading}</h3>
+          <p class="lead">{c.about.lead}</p>
+          <ul class="facts">
+            {
+              c.about.facts.map((fact) => (
+                <li>
+                  <Icon name="chevron-right" size={14} />
+                  <strong>{fact.label}{colon}</strong> <span>{fact.value}</span>
+                </li>
+              ))
+            }
+            <li>
+              <Icon name="chevron-right" size={14} />
+              <strong>{t('contact.email')}{colon}</strong> <a href={`mailto:${profile.email}`}>{profile.email}</a>
+            </li>
+            <li>
+              <Icon name="chevron-right" size={14} />
+              <strong>{t('contact.phone')}{colon}</strong> <a href={profile.phone.href}>{profile.phone.display}</a>
+            </li>
+          </ul>
+          {c.about.paragraphs.map((p) => <p>{p}</p>)}
+        </div>
+      </div>
+
+      <ul class="counts">
+        {
+          c.counts.map((count) => (
+            <li>
+              <Icon name={count.icon} size={28} />
+              <strong>
+                {nf.format(count.value)}
+                {count.suffix}
+              </strong>
+              <span>{count.label}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ======= Skills ======= -->
+  <section id="skills" class="section" aria-labelledby="skills-title">
+    <div class="container panel">
+      <SectionTitle id="skills-title" kicker={t('skills.kicker')} title={t('skills.title')} />
+      <ul class="skills-grid">
+        {
+          c.skills.map((skill) => (
+            <li>
+              <div class="skill-head">
+                <strong>{skill.label}</strong>
+                <span>{pct.format(skill.level / 100)}</span>
+              </div>
+              <p class="skill-items">{skill.items}</p>
+              <div
+                class="bar"
+                role="meter"
+                aria-label={skill.label}
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow={skill.level}
+              >
+                <span style={`--value: ${skill.level}%`} />
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <h3 class="subsection-title">{t('skills.tools')}</h3>
+      <ul class="tags">
+        {c.tools.map((tool) => <li>{tool}</li>)}
+      </ul>
+      <h3 class="subsection-title">{t('skills.business')}</h3>
+      <ul class="tags">
+        {c.business.map((skill) => <li>{skill}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ======= Testimonials ======= -->
+  <section id="testimonials" class="section" aria-labelledby="testimonials-title">
+    <div class="container panel">
+      <SectionTitle id="testimonials-title" kicker={t('testimonials.kicker')} title={t('testimonials.title')} />
+      <ul class="testimonials" tabindex="0" aria-label={t('testimonials.title')}>
+        {
+          c.testimonials.map((item) => (
+            <li>
+              <figure class="testimonial">
+                <Icon name="quote" size={32} />
+                <blockquote>
+                  <p>{item.quote}</p>
+                </blockquote>
+                <figcaption>
+                  <span class="avatar" aria-hidden="true">{initials(item.name)}</span>
+                  <span>
+                    <cite>{item.name}</cite>
+                    <span class="role">{item.role}</span>
+                  </span>
+                </figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="scroll-hint">{t('testimonials.hint')} →</p>
+    </div>
+  </section>
+
+  <!-- ======= Resume ======= -->
+  <section id="resume" class="section" aria-labelledby="resume-title">
+    <div class="container panel">
+      <SectionTitle id="resume-title" kicker={t('resume.kicker')} title={t('resume.title')} />
+      <div class="resume-grid">
+        <div>
+          <h3 class="resume-heading">{t('resume.experience')}</h3>
+          <ol class="timeline">
+            {
+              c.experience.map((job) => (
+                <li>
+                  <h4>{job.title}</h4>
+                  <span class="period">{job.period}</span>
+                  <p class="org">
+                    {job.org} – {job.place}
+                  </p>
+                  <ul>
+                    {job.bullets.map((bullet) => (
+                      <li>{bullet}</li>
+                    ))}
+                  </ul>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+        <div>
+          <h3 class="resume-heading">{t('resume.education')}</h3>
+          <ol class="timeline">
+            {
+              c.education.map((school) => (
+                <li>
+                  <h4>{school.title}</h4>
+                  <span class="period">{school.period}</span>
+                  <p class="org">
+                    {school.org} – {school.place}
+                  </p>
+                  <p>{school.detail}</p>
+                </li>
+              ))
+            }
+          </ol>
+          <h3 class="resume-heading">{t('resume.certifications')}</h3>
+          <ol class="timeline">
+            {
+              c.certifications.map((cert) => (
+                <li>
+                  <h4>{cert.title}</h4>
+                  <span class="period">{cert.year}</span>
+                  <p>{cert.detail}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= Services ======= -->
+  <section id="services" class="section" aria-labelledby="services-title">
+    <div class="container panel">
+      <SectionTitle id="services-title" kicker={t('services.kicker')} title={t('services.title')} />
+      <ul class="services-grid">
+        {
+          c.services.map((service) => (
+            <li class="service">
+              <div class="service-icon">
+                <Icon name={service.icon} size={28} />
+              </div>
+              <h3>{service.title}</h3>
+              <p>{service.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ======= Entrepreneurship ======= -->
+  <section id="entrepreneurship" class="section" aria-labelledby="entrepreneurship-title">
+    <div class="container panel">
+      <SectionTitle id="entrepreneurship-title" kicker={t('entrepreneurship.kicker')} title={t('entrepreneurship.title')} />
+      <div class="venture-grid">
+        {
+          c.entrepreneurship.blocks.map((block) => (
+            <article class="venture">
+              <div class="service-icon">
+                <Icon name={block.icon} size={26} />
+              </div>
+              <h3>{block.title}</h3>
+              <p>{block.intro}</p>
+              <ul>
+                {block.points.map((point) => (
+                  <li>
+                    <strong>{point.label}{colon}</strong> {point.text}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+      <p class="venture-conclusion">{c.entrepreneurship.conclusion}</p>
+      <div class="hero-actions">
+        {
+          c.entrepreneurship.links.map((link, i) => (
+            <a class:list={['btn', i === 0 ? 'btn-primary' : 'btn-ghost']} href={projectPath(lang, link.slug)}>
+              {link.label}
+              <Icon name="arrow-right" size={16} />
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= Projects ======= -->
+  <section id="projects" class="section" aria-labelledby="projects-title">
+    <div class="container panel">
+      <SectionTitle id="projects-title" kicker={t('projects.kicker')} title={t('projects.title')} />
+      <div class="filters" role="group" aria-label={t('projects.filter.label')} data-filters hidden>
+        <button type="button" data-filter="*" aria-pressed="true">{t('projects.filter.all')}</button>
+        <button type="button" data-filter="freelance" aria-pressed="false">{t('projects.filter.freelance')}</button>
+        <button type="button" data-filter="startup" aria-pressed="false">{t('projects.filter.startup')}</button>
+        <button type="button" data-filter="work" aria-pressed="false">{t('projects.filter.work')}</button>
+        <button type="button" data-filter="school" aria-pressed="false">{t('projects.filter.school')}</button>
+      </div>
+      <ul class="projects-grid">
+        {projects.map((project, i) => <ProjectCard project={project} lang={lang} eager={i < 3} />)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ======= Contact ======= -->
+  <section id="contact" class="section" aria-labelledby="contact-title">
+    <div class="container panel">
+      <SectionTitle id="contact-title" kicker={t('contact.kicker')} title={t('contact.title')} />
+      <p class="contact-intro">{c.contact.intro}</p>
+      <ul class="contact-grid">
+        <li class="contact-card">
+          <span class="icon-wrap"><Icon name="envelope" size={20} /></span>
+          <div>
+            <h3>{t('contact.email')}</h3>
+            <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          </div>
+        </li>
+        <li class="contact-card">
+          <span class="icon-wrap"><Icon name="telephone" size={20} /></span>
+          <div>
+            <h3>{t('contact.phone')}</h3>
+            <a href={profile.phone.href}>{profile.phone.display}</a>
+          </div>
+        </li>
+        <li class="contact-card">
+          <span class="icon-wrap"><Icon name="geo-alt" size={20} /></span>
+          <div>
+            <h3>{t('contact.location')}</h3>
+            <p>{c.contact.location}</p>
+          </div>
+        </li>
+        <li class="contact-card">
+          <span class="icon-wrap"><Icon name="linkedin" size={20} /></span>
+          <div>
+            <h3>{t('contact.social')}</h3>
+            <ul class="social">
+              <li><a href={profile.linkedin} rel="me noopener" target="_blank"><Icon name="linkedin" label="LinkedIn" /></a></li>
+              <li><a href={profile.github} rel="me noopener" target="_blank"><Icon name="github" label="GitHub" /></a></li>
+            </ul>
+          </div>
+        </li>
+      </ul>
+      <a class="btn btn-primary" href={`mailto:${profile.email}`}><Icon name="envelope" size={16} />{t('hero.contact')}</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Project filters: progressive enhancement, every project stays visible and crawlable without JS.
+  const filters = document.querySelector<HTMLElement>('[data-filters]');
+  if (filters) {
+    filters.hidden = false;
+    const buttons = [...filters.querySelectorAll<HTMLButtonElement>('button[data-filter]')];
+    const cards = [...document.querySelectorAll<HTMLElement>('.project-card')];
+    filters.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-filter]');
+      if (!button) return;
+      const filter = button.dataset.filter;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      cards.forEach((card) => {
+        card.hidden = filter !== '*' && card.dataset.category !== filter;
+      });
+    });
+  }
+</script>

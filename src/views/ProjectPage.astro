@@ -1,0 +1,197 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { profile } from '../data/profile';
+import { slugOf, type Project } from '../lib/projects';
+import { homePath, projectPath, useTranslations, type Alternates, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  project: Project;
+  prev?: Project;
+  next?: Project;
+  /** Languages in which this project exists. */
+  translations: Lang[];
+}
+
+const { lang, project, prev, next, translations } = Astro.props;
+const t = useTranslations(lang);
+const { title, description, category, client, period, stack, cover, coverAlt, gallery, links, date } = project.data;
+const slug = slugOf(project);
+const { Content } = await render(project);
+
+const site = Astro.site!;
+const home = homePath(lang);
+const pageUrl = new URL(projectPath(lang, slug), site).href;
+const alternates: Alternates = Object.fromEntries(translations.map((l) => [l, projectPath(l, slug)]));
+
+// Social sharing image: the cover, cropped to the 1200x630 format networks expect.
+const ogImage = await getImage({ src: cover, width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpg' });
+// Full-size versions opened from the gallery.
+const fullSize = await Promise.all(gallery.map((item) => getImage({ src: item.src, width: 1600, format: 'webp' })));
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t('breadcrumb.home'), item: new URL(home, site).href },
+      { '@type': 'ListItem', position: 2, name: t('breadcrumb.projects'), item: new URL(`${home}#projects`, site).href },
+      { '@type': 'ListItem', position: 3, name: title, item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    '@id': `${pageUrl}#project`,
+    name: title,
+    headline: title,
+    description,
+    url: pageUrl,
+    inLanguage: lang,
+    image: new URL(ogImage.src, site).href,
+    dateCreated: date.toISOString().slice(0, 10),
+    keywords: stack.join(', '),
+    genre: t(`category.${category}`),
+    author: { '@type': 'Person', '@id': new URL('/#person', site).href, name: profile.name, url: new URL('/', site).href },
+  },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${title} | ${profile.name}`}
+  description={description}
+  alternates={alternates}
+  image={ogImage.src}
+  imageAlt={coverAlt}
+  type="article"
+  jsonLd={jsonLd}
+  sectionBase={home}
+>
+  <article class="section">
+    <div class="container panel">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href={home}>{t('breadcrumb.home')}</a></li>
+          <li><a href={`${home}#projects`}>{t('breadcrumb.projects')}</a></li>
+          <li aria-current="page">{title}</li>
+        </ol>
+      </nav>
+
+      <header class="project-header">
+        <p class="project-meta">{t(`category.${category}`)} · {period}</p>
+        <h1>{title}</h1>
+        <p class="lead">{description}</p>
+      </header>
+
+      <div class="project-layout">
+        <div>
+          <Image
+            src={cover}
+            alt={coverAlt}
+            widths={[480, 760, 1100]}
+            sizes="(min-width: 1140px) 720px, (min-width: 960px) 62vw, 92vw"
+            loading="eager"
+            fetchpriority="high"
+            class="project-cover"
+          />
+
+          <div class="prose">
+            <Content />
+          </div>
+
+          {
+            gallery.length > 0 && (
+              <section aria-labelledby="gallery-title">
+                <h2 id="gallery-title" class="subsection-title">
+                  {t('project.gallery')}
+                </h2>
+                <ul class="gallery">
+                  {gallery.map((item, i) => (
+                    <li>
+                      <figure>
+                        <a href={fullSize[i].src} title={t('project.gallery.open')}>
+                          <Image src={item.src} alt={item.alt} widths={[300, 480]} sizes="(min-width: 960px) 240px, 45vw" />
+                        </a>
+                        <figcaption>{item.alt}</figcaption>
+                      </figure>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          }
+        </div>
+
+        <aside class="project-aside">
+          <div class="info-card">
+            <h2>{t('project.info')}</h2>
+            <dl>
+              <dt>{t('project.category')}</dt>
+              <dd>{t(`category.${category}`)}</dd>
+              <dt>{t('project.client')}</dt>
+              <dd>{client}</dd>
+              <dt>{t('project.period')}</dt>
+              <dd>{period}</dd>
+              <dt>{t('project.stack')}</dt>
+              <dd>
+                <ul class="tags">{stack.map((tech) => <li>{tech}</li>)}</ul>
+              </dd>
+              {
+                links.length > 0 && (
+                  <>
+                    <dt>{t('project.links')}</dt>
+                    <dd>
+                      <ul class="link-list">
+                        {links.map((link) => (
+                          <li>
+                            <a href={link.url} rel="noopener" target="_blank">
+                              {link.label} <Icon name="box-arrow-up-right" size={12} />
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </>
+                )
+              }
+            </dl>
+          </div>
+        </aside>
+      </div>
+
+      <nav aria-label={t('breadcrumb.projects')}>
+        <ul class="pager">
+          <li>
+            {
+              prev && (
+                <a href={projectPath(lang, slugOf(prev))} rel="prev">
+                  <small><Icon name="arrow-left" size={12} />{t('project.prev')}</small>
+                  {prev.data.title}
+                </a>
+              )
+            }
+          </li>
+          <li>
+            <a class="pager-center" href={`${home}#projects`}>
+              <small>{t('project.back')}</small>
+            </a>
+          </li>
+          <li>
+            {
+              next && (
+                <a class="pager-next" href={projectPath(lang, slugOf(next))} rel="next">
+                  <small>{t('project.next')}<Icon name="arrow-right" size={12} /></small>
+                  {next.data.title}
+                </a>
+              )
+            }
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </article>
+</BaseLayout>
