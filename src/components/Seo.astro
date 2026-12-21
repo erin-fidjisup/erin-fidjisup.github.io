@@ -1,0 +1,69 @@
+---
+import { languages, ogLocales, defaultLang, type Alternates, type Lang } from '../i18n/ui';
+import { profile } from '../data/profile';
+
+
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Path of this page for each language, e.g. { fr: '/', en: '/en/' }. */
+  alternates: Alternates;
+  /** Absolute or root-relative URL of the social sharing image (1200x630 recommended). */
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article' | 'profile';
+  jsonLd?: object | object[];
+  noindex?: boolean;
+}
+
+const {
+  lang,
+  title,
+  description,
+  alternates,
+  image = '/og-image.jpg',
+  imageAlt = `${profile.name} – portfolio`,
+  type = 'website',
+  jsonLd,
+  noindex = false,
+} = Astro.props;
+
+const site = Astro.site!;
+const canonical = new URL(Astro.url.pathname, site).href;
+const imageUrl = new URL(image, site).href;
+const otherLocales = (Object.keys(languages) as Lang[]).filter((l) => l !== lang && alternates[l]);
+
+// Escape "<" so the JSON can never close the <script> tag.
+const ld = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex, follow" />}
+
+{
+  (Object.entries(alternates) as [Lang, string][]).map(([l, path]) => (
+    <link rel="alternate" hreflang={l} href={new URL(path, site).href} />
+  ))
+}
+{alternates[defaultLang] && <link rel="alternate" hreflang="x-default" href={new URL(alternates[defaultLang]!, site).href} />}
+
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={profile.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:alt" content={imageAlt} />
+<meta property="og:locale" content={ogLocales[lang]} />
+{otherLocales.map((l) => <meta property="og:locale:alternate" content={ogLocales[l]} />)}
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+
+{ld && <script type="application/ld+json" set:html={ld} />}

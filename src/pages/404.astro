@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { useTranslations } from '../i18n/ui';
+
+const fr = useTranslations('fr');
+const en = useTranslations('en');
+---
+
+<BaseLayout
+  lang="fr"
+  title={`${fr('404.title')} | Erin Supiot`}
+  description={fr('404.text')}
+  alternates={{}}
+  sectionBase="/"
+  noindex
+>
+  <section class="section">
+    <div class="container panel not-found">
+      <div>
+        <h1>404</h1>
+        <p><strong>{fr('404.title')}</strong> – {fr('404.text')}</p>
+        <p lang="en"><strong>{en('404.title')}</strong> – {en('404.text')}</p>
+        <p>
+          <a class="btn btn-primary" href="/">{fr('404.back')}</a>
+          <a class="btn btn-ghost" href="/en/" lang="en">{en('404.back')}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

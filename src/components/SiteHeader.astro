@@ -1,0 +1,98 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/images/logo.png';
+import Icon from './Icon.astro';
+import { homePath, languages, useTranslations, type Alternates, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  alternates: Alternates;
+  sectionBase: string;
+}
+
+const { lang, alternates, sectionBase } = Astro.props;
+const t = useTranslations(lang);
+const otherLang = (Object.keys(languages) as Lang[]).find((l) => l !== lang)!;
+const switchHref = alternates[otherLang] ?? homePath(otherLang);
+
+const links = [
+  { id: 'about', label: t('nav.about') },
+  { id: 'resume', label: t('nav.resume') },
+  { id: 'services', label: t('nav.services') },
+  { id: 'projects', label: t('nav.projects') },
+  { id: 'contact', label: t('nav.contact') },
+];
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={homePath(lang)}>
+      <Image src={logo} width={40} height={40} densities={[1, 2]} alt="" loading="eager" />
+      <span>Erin Supiot</span>
+    </a>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
+      <Icon name="list" size={28} class="icon-open" />
+      <Icon name="x-lg" size={24} class="icon-close" />
+      <span class="sr-only">{t('nav.menu')}</span>
+    </button>
+
+    <nav class="nav" id="site-nav" aria-label={t('nav.label')} data-nav>
+      <ul>
+        {
+          links.map((link) => (
+            <li>
+              <a href={`${sectionBase}#${link.id}`} data-section-link={link.id}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="lang-switch" href={switchHref} hreflang={otherLang} lang={otherLang} title={t('nav.switch')}>
+        <Icon name="translate" size={14} />
+        {otherLang.toUpperCase()}
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+
+  const setOpen = (open: boolean) => {
+    toggle?.setAttribute('aria-expanded', String(open));
+    nav?.classList.toggle('is-open', open);
+  };
+
+  toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  nav?.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('a')) setOpen(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setOpen(false);
+  });
+
+  // Highlight the menu entry of the section currently on screen (home page only).
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>('[data-section-link]')].map((a) => [a.dataset.sectionLink, a]),
+  );
+  const sections = [...links.keys()]
+    .map((id) => document.getElementById(id!))
+    .filter((el): el is HTMLElement => el !== null);
+
+  if (sections.length && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          links.forEach((a) => a.removeAttribute('aria-current'));
+          links.get(entry.target.id)?.setAttribute('aria-current', 'true');
+        }
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    sections.forEach((section) => observer.observe(section));
+  }
+</script>
